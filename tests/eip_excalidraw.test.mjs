@@ -380,6 +380,65 @@ test("edge crossing warning", () => {
   assert.deepEqual(warnings, ["edge 0 (a -> c) crosses node 'b'"]);
 });
 
+const svc = (id, col, row, extra = {}) => ({ id, kind: "service", label: id.toUpperCase(), col, row, ...extra });
+const warningsOf = (spec) => eip.build(spec).warnings;
+
+test("an edge label over a node's caption is a warning, a spacer row clears it", () => {
+  const sub = "one seq · both halves in parallel";
+  const edge = { from: "a", to: "b", message: "hook", label: "caller blocks", seq: 3 };
+  assert.deepEqual(warningsOf({ nodes: [svc("a", 0, 0, { sub }), svc("b", 0, 1)], edges: [edge] }), [
+    "text of node 'a' overlaps label of edge 0",
+  ]);
+  assert.deepEqual(warningsOf({ nodes: [svc("a", 0, 0, { sub }), svc("b", 0, 2)], edges: [edge] }), []);
+});
+
+test("an arrow leaving a pipe through its own caption is not a warning", () => {
+  const pipe = { id: "p", kind: "pubsub-channel", label: "events", sub: "a caption the arrow leaves through", col: 0, row: 0 };
+  assert.deepEqual(warningsOf({ nodes: [pipe, svc("b", 0, 2)], edges: [{ from: "p", to: "b", type: "event", message: "m" }] }), []);
+});
+
+test("two labels on each other, and an arrow through another edge's label, are warnings", () => {
+  const pair = {
+    nodes: [svc("a", 0, 0), svc("b", 0, 1)],
+    edges: [
+      { from: "a", to: "b", kind: "data", label: "first label" },
+      { from: "b", to: "a", kind: "data", label: "second label" },
+    ],
+  };
+  assert.deepEqual(warningsOf(pair), [
+    "label of edge 0 overlaps label of edge 1",
+    "edge 0 (a -> b) crosses the label of edge 1",
+    "edge 1 (b -> a) crosses the label of edge 0",
+  ]);
+  const fan = {
+    nodes: [svc("a", 0, 0), svc("b", 0, 3, { sub: "s" }), svc("c", 1, 1), svc("d", 1, 4)],
+    edges: [
+      { from: "a", to: "b", kind: "data", label: "a very wide label on a vertical edge here" },
+      { from: "a", to: "d", kind: "data", label: "x" },
+      { from: "c", to: "d", kind: "data" },
+    ],
+  };
+  assert.deepEqual(warningsOf(fan), ["edge 1 (a -> d) crosses the label of edge 0"]);
+});
+
+test("text outside its frame is a warning: the PNG export clips it", () => {
+  const nodes = [svc("a", 0, 0, { group: "g" }), svc("b", 0, 1, { group: "g" })];
+  const groups = [{ id: "g", label: "G" }];
+  const wide = { from: "a", to: "b", message: "a very long message that is much wider than the nodes", label: "and a second line that is long too" };
+  const [warning, ...rest] = warningsOf({ groups, nodes, edges: [wide] });
+  assert.match(warning, /^label of edge 0 sticks out of frame 'g' by \d+px/);
+  assert.deepEqual(rest, []);
+  assert.deepEqual(warningsOf({ groups, nodes, edges: [{ from: "a", to: "b", message: "ok" }] }), []);
+});
+
+test("a straight edge between nodes that share no row or column is a diagonal warning", () => {
+  const nodes = [svc("a", 0, 0), svc("b", 1, 2)];
+  assert.deepEqual(warningsOf({ nodes, edges: [{ from: "a", to: "b", route: "straight", message: "go" }] }), [
+    "edge 0 (a -> b) runs diagonally",
+  ]);
+  assert.deepEqual(warningsOf({ nodes, edges: [{ from: "a", to: "b", message: "go" }] }), []);
+});
+
 test("library items cover catalogue", () => {
   const lib = eip.buildLibrary();
   const expected = new Set([

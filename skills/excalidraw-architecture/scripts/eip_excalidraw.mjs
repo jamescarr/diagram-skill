@@ -1176,6 +1176,93 @@ function segmentHits(p, q, r) {
   return true;
 }
 
+/** Liang-Barsky: does segment p-q enter the open rectangle r? A line that only grazes an edge of r does not. */
+function segmentEnters(p, q, r) {
+  const dx = q[0] - p[0];
+  const dy = q[1] - p[1];
+  let t0 = 0;
+  let t1 = 1;
+  for (const [pp, qq] of [
+    [-dx, p[0] - r[0]],
+    [dx, r[2] - p[0]],
+    [-dy, p[1] - r[1]],
+    [dy, r[3] - p[1]],
+  ]) {
+    if (pp === 0) {
+      if (qq <= 0) return false;
+    } else if (pp < 0) t0 = Math.max(t0, qq / pp);
+    else t1 = Math.min(t1, qq / pp);
+  }
+  return t0 < t1;
+}
+
+// A text box is the size estimate (see "Text" in references/excalidraw-format.md), which carries at least 1.5 px
+// of leading above and below the glyphs: boxes that intersect by no more than this put no ink on ink.
+const INK_SLACK = 2;
+
+/**
+ * Defects that only show on the finished scene, reported beside check()'s:
+ *
+ * - text over text (an edge label on a node's caption or sub, two labels on each other);
+ * - an arrow through another edge's label;
+ * - text outside its frame, which Excalidraw clips when it exports the PNG (the SVG preview does not);
+ * - an arrow that runs diagonally.
+ *
+ * An arrow through the text of one of its own nodes is not reported: a vertical edge leaves a pipe or a captioned
+ * node through its caption. A label over a node that is not on its edge, and an arrow through such a node, are
+ * check()'s.
+ */
+function sceneWarnings(scene) {
+  const els = scene.elements;
+  const nodeOf = new Map();
+  for (const e of els) {
+    const g = e.groupIds.find((id) => id.startsWith("grp:"));
+    if (g) nodeOf.set(e.id, g.slice(4));
+  }
+  const arrows = els.filter((e) => e.type === "arrow" && /^e:\d+$/.test(e.id));
+  const ends = new Map(arrows.map((a) => [a.id, [a.startBinding, a.endBinding].map((b) => (b ? nodeOf.get(b.elementId) : undefined))]));
+  const frames = new Map(els.filter((e) => e.type === "frame").map((e) => [e.id, e]));
+  const texts = els.filter((e) => e.type === "text" && !e.id.startsWith("legend"));
+  const isLabel = (t) => ends.has(t.containerId);
+  const who = (t) => {
+    if (isLabel(t)) return `label of edge ${t.containerId.slice(2)}`;
+    if (nodeOf.has(t.id)) return `text of node '${nodeOf.get(t.id)}'`;
+    return `text "${t.text.replace(/\n/g, " ")}"`;
+  };
+  const strangerText = (label, other) => isLabel(label) && nodeOf.has(other.id) && !ends.get(label.containerId).includes(nodeOf.get(other.id));
+  const warnings = [];
+  for (let i = 0; i < texts.length; i++) {
+    for (let j = i + 1; j < texts.length; j++) {
+      const [a, b] = [texts[i], texts[j]];
+      if (strangerText(a, b) || strangerText(b, a)) continue;
+      const ox = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+      const oy = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+      if (ox > INK_SLACK && oy > INK_SLACK) warnings.push(`${who(a)} overlaps ${who(b)}`);
+    }
+  }
+  for (const a of arrows) {
+    const [src, dst] = ends.get(a.id);
+    const name = `edge ${a.id.slice(2)} (${src} -> ${dst})`;
+    const pts = a.points.map(([x, y]) => [a.x + x, a.y + y]);
+    const segs = pts.slice(1).map((q, k) => [pts[k], q]);
+    for (const t of texts) {
+      if (!isLabel(t) || t.containerId === a.id) continue;
+      const inner = [t.x + INK_SLACK, t.y + INK_SLACK, t.x + t.width - INK_SLACK, t.y + t.height - INK_SLACK];
+      if (segs.some(([p, q]) => segmentEnters(p, q, inner))) warnings.push(`${name} crosses the ${who(t)}`);
+    }
+    if (segs.some(([p, q]) => Math.abs(p[0] - q[0]) > INK_SLACK && Math.abs(p[1] - q[1]) > INK_SLACK)) {
+      warnings.push(`${name} runs diagonally`);
+    }
+  }
+  for (const t of texts) {
+    const f = frames.get(t.frameId);
+    if (!f) continue;
+    const out = Math.max(f.x - t.x, t.x + t.width - (f.x + f.width), f.y - t.y, t.y + t.height - (f.y + f.height));
+    if (out > 1) warnings.push(`${who(t)} sticks out of frame '${f.id.slice(2)}' by ${fixed(out, 0)}px: the PNG export clips it`);
+  }
+  return warnings;
+}
+
 function shift(els, dx, dy) {
   for (const e of els) {
     e.x += dx;
@@ -1348,7 +1435,9 @@ class Builder {
     this.place();
     this.attach();
     this.check();
-    return { scene: this.assemble(), warnings: this.warnings };
+    const scene = this.assemble();
+    this.warnings.push(...sceneWarnings(scene));
+    return { scene, warnings: this.warnings };
   }
 
   foldChildren() {
