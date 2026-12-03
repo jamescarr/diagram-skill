@@ -336,7 +336,9 @@ Explicit `route` values:
 - `above`: reserves space above the first row (backward edges that should not pass underneath).
 - `below`: passes below the content, with each successive below-edge offset further down.
 
-`warning:` lines report layout defects (`edge 4 (a -> b) crosses node 'c'`, `label of edge 4 overlaps node 'c'`, `edge 4 (a -> b) ends in a 12px segment: its arrowhead shrinks`, a frame enclosing a non-member, overlapping frames, a group with no members); they do not stop the build. Edges are numbered by their index in `edges`; automatic `dlq` edges continue the numbering after the last spec edge.
+`warning:` lines report layout defects (`edge 4 (a -> b) crosses node 'c'`, `label of edge 4 overlaps node 'c'`, `edge 4 (a -> b) ends in a 12px segment: its arrowhead shrinks`, `text of node 'x' overlaps label of edge 4`, `label of edge 4 overlaps label of edge 5`, `edge 4 (a -> b) crosses the label of edge 5`, `label of edge 4 sticks out of frame 'g' by 60px: the PNG export clips it`, `edge 4 (a -> b) runs diagonally`, a frame enclosing a non-member, overlapping frames, a group with no members); they do not stop the build. Edges are numbered by their index in `edges`; automatic `dlq` edges continue the numbering after the last spec edge.
+
+The text and diagonal checks run on the finished scene. A text box is the size estimate (see `excalidraw-format.md` → Text), and boxes that intersect by 2 px or less count as clear. An arrow through the text of one of its own nodes is not reported: a vertical edge leaves a pipe or a captioned node through its caption. A row index that no node uses has no height but still adds the base row gap, so it works as a spacer; with `lanes` rows cannot be pinned, so there is no spacer and a labelled vertical edge under a captioned node always collides (use `groups` frames and pinned `col`/`row` instead).
 
 ## Validation messages
 

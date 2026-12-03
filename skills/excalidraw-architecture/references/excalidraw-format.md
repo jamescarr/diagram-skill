@@ -105,7 +105,7 @@ The text is anchored at that point minus half its size: 14px, centred. The SVG p
 - Ellipse: `ellipse` (actor, cylinder lids, icon circles).
 - Diamond: `diamond` with `roundness: null`. Bindings on a diamond work with null roundness.
 - Polygon icon: `type: "line"`, closed `points` (first point repeated last), `polygon: true`, `fillStyle: "solid"`, null heads and bindings.
-- Frames: `type: "frame"`, `name`, `strokeColor: "#bbb"`, `strokeWidth: 2`, `roughness: 0`, `backgroundColor: "transparent"`. Member elements carry `frameId`, and frames are emitted **before** their members. Arrows are members only when both endpoints are.
+- Frames: `type: "frame"`, `name`, `strokeColor: "#bbb"`, `strokeWidth: 2`, `roughness: 0`, `backgroundColor: "transparent"`. Member elements carry `frameId`, and frames are emitted **before** their members. Arrows are members only when both endpoints are, and so is their label: Excalidraw 0.18's PNG export cuts a member off at the frame's edge (a label wider than the gap it sits in loses its end), while the SVG preview draws it whole.
 
 ## Element order
 

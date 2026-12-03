@@ -54,6 +54,10 @@ A diagram is a small JSON **spec** — nodes, edges, groups — plus a generator
    |---|---|
    | arrow crosses a node | `route: "ortho"` or `"below"`, or pin `row` |
    | label overlaps a node | shorten `message`/`label`, or pin the node's `row` away from the arrow |
+   | label overlaps a node's caption or `sub`, or another label | a vertical edge puts its label at the midpoint of the arrow, under the source's caption: pin `row`s so one row index stays unused between the two nodes (an unused index still adds the 40 px row gap), more for a two-line `sub`. Two edges on one side of a node: bring one in from another side by putting its source in the target's column |
+   | arrow crosses another edge's label | two edges between the same two nodes: `route: "ortho"` on one. A fan-out whose vertical runs through a vertical edge's label: pin the fan's source on the same row as one of its targets |
+   | text outside its frame (the PNG clips it) | pin `col`/`row` so the gap the label sits in is inside the frame, or shorten the label |
+   | edge runs diagonally | pin both nodes to one row or column, or drop `route: "straight"` so the default `ortho` applies |
    | arrowhead shrinks | too many arrows turn in that column gap: route one `below`/`above`, or pin `row`s so fewer verticals share it |
    | backward arrow clutter | `route: "above"` |
    | reply arrow loops under the whole diagram | `route: "ortho"`, or put the reply channel next to the request channel |
