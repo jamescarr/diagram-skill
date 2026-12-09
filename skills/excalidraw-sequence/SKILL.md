@@ -62,6 +62,7 @@ A diagram is a small JSON **spec** — participants left to right, steps top to 
    | `message label is N characters` | shorten it; move the rest to `detail` or a `note` |
    | `calls nested 5 deep` / `fragments nested 3 deep` | split the scenario; the inner part becomes its own diagram |
    | `participant 'x' takes part in no step` | remove it |
+   | `… runs over an activation bar` | reorder `participants` so the message does not cross one that is mid-call, or shorten the text |
    | too wide | shorter labels, fewer participants |
    | too tall | drop replies that say nothing (`ok`, `200`), fold steps into a note |
 

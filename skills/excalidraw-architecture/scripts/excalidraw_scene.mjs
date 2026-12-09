@@ -709,9 +709,10 @@ export const sceneFile = (elements) => ({
 
 /**
  * The `build` command of a spec-to-scene generator: `build(spec)` returns { scene, warnings } or throws
- * SpecError; `count(spec)` words the size of a spec for the summary lines ("6 nodes, 5 edges").
+ * SpecError; `count(spec)` words the size of a spec for the summary lines ("6 nodes, 5 edges");
+ * `strictHelp` says what the warnings are, in the `--strict` help line.
  */
-export function buildCommand(prog, build, count) {
+export function buildCommand(prog, build, count, strictHelp = "exit 1 when there are layout warnings") {
   function run(args) {
     let spec;
     let result;
@@ -766,7 +767,7 @@ export function buildCommand(prog, build, count) {
         "also export a PNG rendered by Excalidraw itself, scene embedded (default: next to the output); " +
           "needs Chrome or Chromium, and network access to esm.sh",
       ],
-      ["--strict", "exit 1 when there are layout warnings"],
+      ["--strict", strictHelp],
     ],
     options: {
       "--out": { dest: "out", value: "required", short: "-o" },

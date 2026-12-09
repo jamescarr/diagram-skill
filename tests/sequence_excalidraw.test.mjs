@@ -399,6 +399,30 @@ test("the checkout example is too detailed for the system level", () => {
   ]);
 });
 
+test("a label over the bar of a participant that is mid-call is a warning, reordering clears it", () => {
+  // a -> c, c -> d, d -> b: while d calls b, c is mid-call and sits between them
+  const spec = tiny({
+    participants: ["a", "b", "c", "d"].map(svc),
+    steps: [call("a", "c", "Start", { steps: [call("c", "d", "Relay", { steps: [call("d", "b", "Notify")] })] })],
+  });
+  assert.deepEqual(warningsOf(spec), [
+    "label of steps[0].steps[0].steps[0] runs over an activation bar: reorder participants so the message does not cross one that is mid-call, or shorten the text",
+  ]);
+  assert.deepEqual(warningsOf({ ...spec, participants: ["a", "c", "d", "b"].map(svc) }), []);
+});
+
+test("a guard sits right of every bar open on the participant its fragment starts at", () => {
+  const fragment = { fragment: "opt", branches: [{ guard: "retry", steps: [{ note: "again", over: "b" }] }] };
+  const self = (message, steps) => call("b", "b", message, { steps });
+  const spec = tiny({ steps: [call("a", "b", "M1", { steps: [self("M2", [self("M3", [self("M4", [fragment])])])] })] });
+  const { scene, warnings } = seq.build(spec);
+  assert.deepEqual(warnings, []);
+  const found = byId(scene);
+  const bars = ["0", "0.0", "0.0.0", "0.0.0.0"].map((pid) => found[`m:${pid}:act`]);
+  const guard = found["f:0.0.0.0.0:g0"];
+  for (const bar of bars) assert.ok(guard.x >= bar.x + bar.width, `${bar.id} runs under the guard`);
+});
+
 test("CLI exit codes", () => {
   withTempDir((dir) => {
     const bad = path.join(dir, "bad.spec.json");

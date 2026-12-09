@@ -34,6 +34,7 @@ import {
   isObject,
   linear,
   out,
+  overlaps,
   runCli,
   sceneFile,
   shift,
@@ -66,6 +67,9 @@ const BAND_STROKE = "#dee2e6";
 const BAND_FILL = "#f8f9fa";
 const TAG_FILL = "#f1f3f5";
 const NOTE_FILL = "#fff9db";
+// a text box is the size estimate, which carries leading above and below the glyphs: boxes that intersect by no
+// more than this put no ink on ink
+const INK_SLACK = 2;
 
 // --------------------------------------------------------------------------- catalogue
 
@@ -576,10 +580,13 @@ class Builder {
     this.bars = [];
     this.arrows = [];
     this.notes = [];
+    this.texts = []; // [{ what, box }] of the labels, guards and tags, for the final check
+    this.warnings = [];
   }
 
   run() {
     this.walk(this.norm.steps);
+    this.warnings = this.barWarnings();
     return this.assemble();
   }
 
@@ -655,8 +662,11 @@ class Builder {
 
   // ---- text
 
-  /** Free text at `top`, centred on `cx` or left-aligned at `left`; a lifeline that would run through it is masked. */
-  put(id, lines, size, color, groups, top, { cx = null, left = null }) {
+  /**
+   * Free text at `top`, centred on `cx` or left-aligned at `left`; a lifeline that would run through it is masked.
+   * `what` names it in warnings.
+   */
+  put(id, lines, size, color, groups, top, { cx = null, left = null }, what) {
     const [w] = textSize(lines, size, this.font);
     const t = text(id, lines, cx === null ? left : cx - w / 2, top, size, this.font, { align: cx === null ? "left" : "center", color, groups });
     if (this.x.some((v) => v > t.x - 2 && v < t.x + t.width + 2)) {
@@ -665,16 +675,17 @@ class Builder {
       this.arrows.push(el(`${id}:bg`, "rectangle", t.x - 3, t.y, t.width + 6, t.height, { stroke: TRANSPARENT, bg, groups }));
     }
     this.arrows.push(t);
+    this.texts.push({ what, box: bbox(t) });
   }
 
   /** The dashed return of `from` to `to` at `ry`, labelled above it; it leaves `from` from its bar at depth `fromDepth`. */
-  returnArrow(id, groups, from, to, ry, lines, fromDepth = this.depth[from]) {
+  returnArrow(id, groups, from, to, ry, lines, what, fromDepth = this.depth[from]) {
     const rightward = this.x[to] > this.x[from];
     const sx = rightward ? this.right(from, fromDepth) : this.left(from, fromDepth);
     const ex = rightward ? this.left(to) : this.right(to);
     this.arrows.push(linear(id, "arrow", [[sx, ry], [ex, ry]], { stroke: MUTED, sw: 1, ss: "dashed", end: "arrow", rough: this.rough, groups }));
     const [, h] = textSize(lines, 13, this.font);
-    this.put(`${id}:lbl`, lines, 13, MUTED, groups, ry - h - LABEL_GAP, { cx: (sx + ex) / 2 });
+    this.put(`${id}:lbl`, lines, 13, MUTED, groups, ry - h - LABEL_GAP, { cx: (sx + ex) / 2 }, what);
   }
 
   // ---- the walk
@@ -719,8 +730,8 @@ class Builder {
       this.arrows.push(linear(`m:${s.pid}`, "arrow", loop, stroke));
       const left = xr + SELF_W + 8;
       const labelTop = loopTop + SELF_H / 2 - block / 2;
-      this.put(`m:${s.pid}:lbl`, lines, 14, INK, groups, labelTop, { left });
-      if (detail) this.put(`m:${s.pid}:det`, detail, 12, MUTED, groups, labelTop + mh, { left });
+      this.put(`m:${s.pid}:lbl`, lines, 14, INK, groups, labelTop, { left }, `label of ${s.path}`);
+      if (detail) this.put(`m:${s.pid}:det`, detail, 12, MUTED, groups, labelTop + mh, { left }, `detail of ${s.path}`);
       yCall = loopTop + SELF_H;
       this.y = Math.max(top + block, yCall) + STEP_GAP;
     } else {
@@ -731,8 +742,8 @@ class Builder {
       const ex = rightward ? this.left(b, targetDepth) : this.right(b, targetDepth);
       this.arrows.push(linear(`m:${s.pid}`, "arrow", [[sx, yCall], [ex, yCall]], stroke));
       const cx = (sx + ex) / 2;
-      this.put(`m:${s.pid}:lbl`, lines, 14, INK, groups, top, { cx });
-      if (detail) this.put(`m:${s.pid}:det`, detail, 12, MUTED, groups, top + mh, { cx });
+      this.put(`m:${s.pid}:lbl`, lines, 14, INK, groups, top, { cx }, `label of ${s.path}`);
+      if (detail) this.put(`m:${s.pid}:det`, detail, 12, MUTED, groups, top + mh, { cx }, `detail of ${s.path}`);
       this.y = yCall + STEP_GAP;
     }
     if (!hasBar) return;
@@ -747,7 +758,7 @@ class Builder {
       const rl = wrap(s.reply, 28);
       const [, rh] = textSize(rl, 13, font);
       yEnd = this.y + rh + LABEL_GAP;
-      this.returnArrow(`m:${s.pid}:r`, [`msg:${s.pid}:r`], b, a, yEnd, rl, d);
+      this.returnArrow(`m:${s.pid}:r`, [`msg:${s.pid}:r`], b, a, yEnd, rl, `reply of ${s.path}`, d);
     } else {
       yEnd = this.y - STEP_GAP + 8;
     }
@@ -765,7 +776,7 @@ class Builder {
     const lines = wrap(s.reply, 28);
     const [, h] = textSize(lines, 13, this.font);
     const ry = this.y + h + LABEL_GAP;
-    this.returnArrow(`m:${s.pid}`, [`msg:${s.pid}`], s.call.to.idx, s.call.from.idx, ry, lines);
+    this.returnArrow(`m:${s.pid}`, [`msg:${s.pid}`], s.call.to.idx, s.call.from.idx, ry, lines, `reply at ${s.path}`);
     this.y = ry + STEP_GAP;
   }
 
@@ -809,7 +820,8 @@ class Builder {
     const tagW = ow + 14;
     const x0 = Math.min(Math.min(...boxes.map((b) => b[0])) - FRAG_PAD, x[iMin] - 18 - tagW);
     let x1 = Math.max(Math.max(...boxes.map((b) => b[2])), ...touched.map((i) => x[i] + 14)) + FRAG_PAD;
-    const guardX = x[iMin] + 20;
+    // right of every bar open on the leftmost participant
+    const guardX = Math.max(x[iMin] + 20, this.right(iMin) + 14);
     const guards = [];
     s.branches.forEach((b, k) => {
       if (b.guard === null) return;
@@ -827,9 +839,31 @@ class Builder {
       frame.push(linear(`f:${s.pid}:s${k + 1}`, "line", [[x0, sepY], [x1, sepY]], { stroke: GREY, ss: "dashed", groups }));
     });
     this.frames[slot] = frame;
+    this.texts.push({ what: `'${s.fragment}' tag of ${s.path}`, box: [x0, top, x0 + tagW, top + 20] });
     // guards go with the arrows, so that no bar covers them
-    for (const [k, label, gy] of guards) this.put(`f:${s.pid}:g${k}`, [label], 12, MUTED, groups, gy, { left: guardX });
+    for (const [k, label, gy] of guards) {
+      this.put(`f:${s.pid}:g${k}`, [label], 12, MUTED, groups, gy, { left: guardX }, `guard ${label} of ${s.path}`);
+    }
     this.y = bottom + STEP_GAP;
+  }
+
+  // ---- the finished layout
+
+  /**
+   * Text on an activation bar: a message that crosses a participant while it is mid-call puts its label over that
+   * participant's bar. Everything else is kept apart by construction: steps never share a row, and each label sits
+   * between the ends of its arrow.
+   */
+  barWarnings() {
+    const bars = this.bars.map(bbox);
+    const warnings = [];
+    for (const { what, box } of this.texts) {
+      const ink = [box[0] + INK_SLACK, box[1] + INK_SLACK, box[2] - INK_SLACK, box[3] - INK_SLACK];
+      if (bars.some((b) => overlaps(ink, b))) {
+        warnings.push(`${what} runs over an activation bar: reorder participants so the message does not cross one that is mid-call, or shorten the text`);
+      }
+    }
+    return warnings;
   }
 
   // ---- output
@@ -867,7 +901,9 @@ class Builder {
 export function build(spec) {
   const [norm, errors] = normalize(spec);
   if (errors.length) throw new SpecError(errors);
-  return { scene: new Builder(norm).run(), warnings: lint(norm) };
+  const builder = new Builder(norm);
+  const scene = builder.run();
+  return { scene, warnings: [...lint(norm), ...builder.warnings] };
 }
 
 // --------------------------------------------------------------------------- CLI
@@ -899,7 +935,12 @@ const CLI = {
   prog: PROG,
   description: DESCRIPTION,
   commands: {
-    build: buildCommand(PROG, build, (spec) => `${(spec.participants ?? []).length} participants, ${countMessages(spec.steps ?? [])} messages`),
+    build: buildCommand(
+      PROG,
+      build,
+      (spec) => `${(spec.participants ?? []).length} participants, ${countMessages(spec.steps ?? [])} messages`,
+      "exit 1 when there are warnings (the abstraction lint, text on an activation bar)",
+    ),
     kinds: {
       summary: "list participant kinds, message kinds, fragments and levels",
       usage: `usage: ${PROG} kinds [-h]`,

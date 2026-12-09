@@ -137,7 +137,7 @@ The diagram is a row of heads over one dashed lifeline each; steps run down the 
 - **Label masks.** A label or guard that a lifeline would run through gets a white rectangle (`#f8f9fa` inside a group band) behind it.
 - **Element order.** Group bands, lifelines, fragment frames, activation bars, arrows with their labels (and guards), notes, heads. Everything is then shifted so the content starts 40px from the top left (below the title).
 
-No layout warnings exist: the spacing constraints keep every label between the ends of its arrow, so the generator checks the spec rather than the picture.
+The spacing constraints keep every label between the ends of its arrow, a lifeline that would run through text is masked, steps never share a row, and a guard sits right of the bars open on its fragment's leftmost participant. The one defect left to check is [text on an activation bar](#warnings), reported after the build.
 
 ## Validation messages
 
@@ -169,7 +169,7 @@ Errors are one per line, printed to stderr prefixed `error: `, exit code 2. Noth
 
 ## Warnings
 
-Warnings are printed to stderr prefixed `warning: `; they do not stop the build, and `--strict` turns them into exit code 1. They are about the diagram's level and structure. They come in this order: diagram-wide first, then per step in document order (a step before the steps nested in it).
+Warnings are printed to stderr prefixed `warning: `; they do not stop the build, and `--strict` turns them into exit code 1. Most are about the diagram's level and structure. They come in this order: diagram-wide first, then per step in document order (a step before the steps nested in it), then the text on bars.
 
 Limits: a message label of at most 40 characters, a message crossing at most 2 lifelines, calls nested at most 4 deep, fragments nested at most 2 deep. "Messages" counts message steps; replies are not counted.
 
@@ -190,6 +190,7 @@ Limits: a message label of at most 40 characters, a message crossing at most 2 l
 | `<path>: 'orders -> web' reads as the reply to steps[0] ('POST /orders'): move it to that step's "reply" and nest what happens in between under its "steps"` | A sync message `B → A` with no `steps` and no `reply`, where the nearest earlier sibling between the same two participants is a sync `A → B` without a `reply`. |
 | `<path>: calls nested 5 deep (limit 4): split the scenario` | Reported on each message at depth 5. |
 | `<path>: fragments nested 3 deep (limit 2): split the scenario` | Reported on each fragment at depth 3. |
+| `label of <path> runs over an activation bar: reorder participants so the message does not cross one that is mid-call, or shorten the text` | A label, `detail`, reply label, guard or fragment tag overlaps the bar of a participant that is mid-call: typically a message that crosses it. One warning per text, named `label of`, `detail of`, `reply of` (`reply at` for an early reply), `guard [g] of` or `'alt' tag of` the step. |
 
 ## Element ids
 
