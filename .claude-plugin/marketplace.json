@@ -6,7 +6,7 @@
     {
       "name": "diagram-skill",
       "source": "./",
-      "description": "Excalidraw architecture diagrams in EIP notation from a JSON spec (skill: excalidraw-architecture)."
+      "description": "Excalidraw architecture diagrams in EIP notation and sequence diagrams from a JSON spec (skills: excalidraw-architecture, excalidraw-sequence)."
     }
   ]
 }

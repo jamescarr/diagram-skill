@@ -9,6 +9,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL_DIR = path.resolve(HERE, "..", "skills", "excalidraw-architecture");
 const GENERATOR = new URL("../skills/excalidraw-architecture/scripts/eip_excalidraw.mjs", import.meta.url);
 const eip = await import(GENERATOR.href);
+const kit = await import(new URL("../skills/excalidraw-architecture/scripts/excalidraw_scene.mjs", import.meta.url).href);
 const EXAMPLE = path.join(SKILL_DIR, "examples", "order-flow.spec.json");
 
 const readText = (file) => fs.readFileSync(file, "utf8");
@@ -126,13 +127,13 @@ function chrome() {
 }
 
 test("example outputs are current", () => {
-  const { scene, warnings } = eip.build(eip.loadSpec(EXAMPLE));
+  const { scene, warnings } = eip.build(kit.loadSpec(EXAMPLE));
   assert.deepEqual(warnings, []);
-  assert.equal(eip.dumpJson(scene), readText(path.join(SKILL_DIR, "examples", "order-flow.excalidraw")));
-  assert.equal(eip.renderSvg(scene), readText(path.join(SKILL_DIR, "examples", "order-flow.svg")));
+  assert.equal(kit.dumpJson(scene), readText(path.join(SKILL_DIR, "examples", "order-flow.excalidraw")));
+  assert.equal(kit.renderSvg(scene), readText(path.join(SKILL_DIR, "examples", "order-flow.svg")));
   const lib = eip.buildLibrary();
-  assert.equal(eip.dumpJson(lib), readText(path.join(SKILL_DIR, "library", "eip.excalidrawlib")));
-  assert.equal(eip.renderSvg(eip.libraryPreview(lib)), readText(path.join(SKILL_DIR, "library", "eip.svg")));
+  assert.equal(kit.dumpJson(lib), readText(path.join(SKILL_DIR, "library", "eip.excalidrawlib")));
+  assert.equal(kit.renderSvg(eip.libraryPreview(lib)), readText(path.join(SKILL_DIR, "library", "eip.svg")));
 });
 
 test("every kind builds with valid bindings", () => {
@@ -170,7 +171,7 @@ test("every kind builds with valid bindings", () => {
 
 for (const which of ["catalogue", "example"]) {
   test(`bound text fits container (${which})`, () => {
-    const spec = which === "catalogue" ? catalogueSpec() : eip.loadSpec(EXAMPLE);
+    const spec = which === "catalogue" ? catalogueSpec() : kit.loadSpec(EXAMPLE);
     const { scene } = eip.build(spec);
     const found = byId(scene);
     let checked = 0;
@@ -187,7 +188,7 @@ for (const which of ["catalogue", "example"]) {
 }
 
 test("layout has no overlaps and frames enclose members", () => {
-  const { scene } = eip.build(eip.loadSpec(EXAMPLE));
+  const { scene } = eip.build(kit.loadSpec(EXAMPLE));
   const slots = nodeSlots(scene);
   const names = Object.keys(slots).sort();
   for (let i = 0; i < names.length; i++) {
@@ -363,7 +364,7 @@ test("validation messages", () => {
   } catch (e) {
     thrown = e;
   }
-  assert.ok(thrown instanceof eip.SpecError);
+  assert.ok(thrown instanceof kit.SpecError);
   assert.deepEqual(thrown.errors, ["nodes 'a' and 'b' both pinned to col 2 row 1"]);
 });
 

@@ -1,0 +1,30 @@
+{
+  "title": "Checkout — place an order",
+  "level": "service",
+  "participants": [
+    {"id": "customer", "kind": "actor", "label": "Customer"},
+    {"id": "web", "kind": "service", "label": "Web App"},
+    {"id": "orders", "kind": "service", "label": "Order Service"},
+    {"id": "psp", "kind": "external", "label": "Payment Provider"},
+    {"id": "db", "kind": "datastore", "label": "orders DB"},
+    {"id": "topic", "kind": "queue", "label": "orders.placed"}
+  ],
+  "steps": [
+    {"from": "customer", "to": "web", "message": "Place order", "reply": "Confirmation or decline page", "steps": [
+      {"from": "web", "to": "orders", "message": "POST /orders", "detail": "Idempotency-Key", "steps": [
+        {"from": "orders", "to": "psp", "message": "Authorize payment", "detail": "timeout 2 s", "reply": "authorized | declined"},
+        {"fragment": "alt", "branches": [
+          {"guard": "authorized", "steps": [
+            {"from": "orders", "to": "db", "message": "Save order + outbox row", "detail": "one transaction"},
+            {"from": "orders", "to": "topic", "kind": "async", "message": "OrderPlaced"},
+            {"reply": "201 Created"}
+          ]},
+          {"guard": "declined", "steps": [
+            {"reply": "402 Payment Required"}
+          ]}
+        ]}
+      ]}
+    ]},
+    {"note": "Billing and Shipping consume OrderPlaced: see the fan-out diagram", "over": "topic"}
+  ]
+}

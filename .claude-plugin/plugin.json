@@ -1,9 +1,9 @@
 {
   "name": "diagram-skill",
-  "description": "Draw software architecture and message flows as Excalidraw diagrams in Enterprise Integration Patterns notation from a small JSON spec.",
-  "version": "2.0.0",
+  "description": "Draw software architecture and message flows (Enterprise Integration Patterns notation) and sequence diagrams as Excalidraw files from a small JSON spec.",
+  "version": "2.1.0",
   "author": { "name": "James Carr", "url": "https://github.com/jamescarr" },
   "repository": "https://github.com/jamescarr/diagram-skill",
   "license": "MIT",
-  "keywords": ["excalidraw", "architecture", "diagrams", "eip", "messaging"]
+  "keywords": ["excalidraw", "architecture", "diagrams", "eip", "messaging", "sequence-diagram"]
 }

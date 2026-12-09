@@ -21,8 +21,8 @@ import {
   CATALOGUE,
   EDGE_KINDS,
   buildLibrary,
-  renderSvg,
 } from "../skills/excalidraw-architecture/scripts/eip_excalidraw.mjs";
+import { renderSvg } from "../skills/excalidraw-architecture/scripts/excalidraw_scene.mjs";
 
 const SCRIPT = fileURLToPath(import.meta.url);
 const ROOT = path.dirname(path.dirname(SCRIPT));
