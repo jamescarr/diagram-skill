@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1329 849" width="1329" height="849">
+<rect x="0" y="0" width="1329" height="849" fill="#ffffff"/>
+<text font-size="28" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="start" dominant-baseline="hanging"><tspan x="40" y="43.5">Checkout — place an order</tspan></text>
+<polyline points="101,152 101,809" stroke="#868e96" stroke-width="1" stroke-dasharray="8 6" fill="none"/>
+<polyline points="376,152 376,809" stroke="#868e96" stroke-width="1" stroke-dasharray="8 6" fill="none"/>
+<polyline points="588,152 588,809" stroke="#868e96" stroke-width="1" stroke-dasharray="8 6" fill="none"/>
+<polyline points="808,152 808,809" stroke="#868e96" stroke-width="1" stroke-dasharray="8 6" fill="none"/>
+<polyline points="1001,152 1001,809" stroke="#868e96" stroke-width="1" stroke-dasharray="8 6" fill="none"/>
+<polyline points="1180,142 1180,809" stroke="#868e96" stroke-width="1" stroke-dasharray="8 6" fill="none"/>
+<rect x="324" y="401" width="884" height="242" stroke="#868e96" stroke-width="1" fill="none"/>
+<rect x="324" y="401" width="34" height="20" stroke="#868e96" stroke-width="1" fill="#f1f3f5"/>
+<text font-size="11" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="start" dominant-baseline="hanging"><tspan x="331" y="405.38">alt</tspan></text>
+<polyline points="324,577 1208,577" stroke="#868e96" stroke-width="1" stroke-dasharray="8 6" fill="none"/>
+<rect x="370" y="202" width="12" height="496" stroke="#1e1e1e" stroke-width="1" fill="#fff3bf"/>
+<rect x="582" y="265" width="12" height="386" stroke="#1e1e1e" stroke-width="1" fill="#fff3bf"/>
+<rect x="802" y="328" width="12" height="47" stroke="#1e1e1e" stroke-width="1" fill="#f8f9fa"/>
+<polyline points="101,202 370,202" stroke="#1e1e1e" stroke-width="2" fill="none"/>
+<polygon points="370,202 359.61,196 359.61,208" fill="#1e1e1e" stroke="#1e1e1e" stroke-width="1"/>
+<text font-size="14" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="middle" dominant-baseline="hanging"><tspan x="235.5" y="181.75">Place order</tspan></text>
+<polyline points="382,265 582,265" stroke="#1e1e1e" stroke-width="2" fill="none"/>
+<polygon points="582,265 571.61,259 571.61,271" fill="#1e1e1e" stroke="#1e1e1e" stroke-width="1"/>
+<text font-size="14" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="middle" dominant-baseline="hanging"><tspan x="481.5" y="229.75">POST /orders</tspan></text>
+<text font-size="12" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#5c5f66" text-anchor="middle" dominant-baseline="hanging"><tspan x="482" y="247.5">Idempotency-Key</tspan></text>
+<polyline points="594,328 802,328" stroke="#1e1e1e" stroke-width="2" fill="none"/>
+<polygon points="802,328 791.61,322 791.61,334" fill="#1e1e1e" stroke="#1e1e1e" stroke-width="1"/>
+<text font-size="14" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="middle" dominant-baseline="hanging"><tspan x="697.5" y="292.75">Authorize payment</tspan></text>
+<text font-size="12" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#5c5f66" text-anchor="middle" dominant-baseline="hanging"><tspan x="698" y="310.5">timeout 2 s</tspan></text>
+<polyline points="802,375 594,375" stroke="#5c5f66" stroke-width="1" stroke-dasharray="8 6" fill="none"/>
+<line x1="594" y1="375" x2="602.66" y2="380" stroke="#5c5f66" stroke-width="1"/>
+<line x1="594" y1="375" x2="602.66" y2="370" stroke="#5c5f66" stroke-width="1"/>
+<text font-size="13" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#5c5f66" text-anchor="middle" dominant-baseline="hanging"><tspan x="698" y="355.62">authorized | declined</tspan></text>
+<polyline points="594,468 1001,468" stroke="#1e1e1e" stroke-width="2" fill="none"/>
+<polygon points="1001,468 990.61,462 990.61,474" fill="#1e1e1e" stroke="#1e1e1e" stroke-width="1"/>
+<rect x="697" y="431" width="200" height="18" stroke="transparent" stroke-width="1" fill="#ffffff"/>
+<text font-size="14" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="middle" dominant-baseline="hanging"><tspan x="797" y="432.75">Save order + outbox row</tspan></text>
+<rect x="740" y="449" width="114" height="15" stroke="transparent" stroke-width="1" fill="#ffffff"/>
+<text font-size="12" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#5c5f66" text-anchor="middle" dominant-baseline="hanging"><tspan x="797" y="450.5">one transaction</tspan></text>
+<polyline points="594,516 1180,516" stroke="#1e1e1e" stroke-width="2" fill="none"/>
+<line x1="1180" y1="516" x2="1171.34" y2="511" stroke="#1e1e1e" stroke-width="2"/>
+<line x1="1180" y1="516" x2="1171.34" y2="521" stroke="#1e1e1e" stroke-width="2"/>
+<text font-size="14" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="middle" dominant-baseline="hanging"><tspan x="886.5" y="495.75">OrderPlaced</tspan></text>
+<polyline points="582,563 382,563" stroke="#5c5f66" stroke-width="1" stroke-dasharray="8 6" fill="none"/>
+<line x1="382" y1="563" x2="390.66" y2="568" stroke="#5c5f66" stroke-width="1"/>
+<line x1="382" y1="563" x2="390.66" y2="558" stroke="#5c5f66" stroke-width="1"/>
+<text font-size="13" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#5c5f66" text-anchor="middle" dominant-baseline="hanging"><tspan x="482" y="543.62">201 Created</tspan></text>
+<polyline points="582,629 382,629" stroke="#5c5f66" stroke-width="1" stroke-dasharray="8 6" fill="none"/>
+<line x1="382" y1="629" x2="390.66" y2="634" stroke="#5c5f66" stroke-width="1"/>
+<line x1="382" y1="629" x2="390.66" y2="624" stroke="#5c5f66" stroke-width="1"/>
+<text font-size="13" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#5c5f66" text-anchor="middle" dominant-baseline="hanging"><tspan x="482" y="609.62">402 Payment Required</tspan></text>
+<text font-size="12" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#5c5f66" text-anchor="start" dominant-baseline="hanging"><tspan x="396" y="405.5">[authorized]</tspan></text>
+<text font-size="12" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#5c5f66" text-anchor="start" dominant-baseline="hanging"><tspan x="396" y="584.5">[declined]</tspan></text>
+<polyline points="370,698 101,698" stroke="#5c5f66" stroke-width="1" stroke-dasharray="8 6" fill="none"/>
+<line x1="101" y1="698" x2="109.66" y2="703" stroke="#5c5f66" stroke-width="1"/>
+<line x1="101" y1="698" x2="109.66" y2="693" stroke="#5c5f66" stroke-width="1"/>
+<text font-size="13" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#5c5f66" text-anchor="middle" dominant-baseline="hanging"><tspan x="235.5" y="678.62">Confirmation or decline page</tspan></text>
+<rect x="1071" y="724" width="218" height="61" stroke="#1e1e1e" stroke-width="1" fill="#fff9db"/>
+<text font-size="12" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="start" dominant-baseline="hanging"><tspan x="1076" y="730.5">Billing and Shipping consume</tspan><tspan x="1076" y="745.5">OrderPlaced: see the fan-out</tspan><tspan x="1076" y="760.5">diagram</tspan></text>
+<ellipse cx="100.5" cy="124" rx="60.5" ry="28" stroke="#1e1e1e" stroke-width="2" fill="#e7f5ff"/>
+<text font-size="14" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="middle" dominant-baseline="hanging"><tspan x="101" y="116.75">Customer</tspan></text>
+<rect x="306" y="96" width="140" height="56" rx="14" stroke="#1e1e1e" stroke-width="2" fill="#fff3bf"/>
+<text font-size="16" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="middle" dominant-baseline="hanging"><tspan x="376" y="116">Web App</tspan></text>
+<rect x="509" y="96" width="157" height="56" rx="14" stroke="#1e1e1e" stroke-width="2" fill="#fff3bf"/>
+<text font-size="16" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="middle" dominant-baseline="hanging"><tspan x="587.5" y="116">Order Service</tspan></text>
+<rect x="715" y="96" width="186" height="56" rx="14" stroke="#1e1e1e" stroke-width="2" stroke-dasharray="8 6" fill="#f8f9fa"/>
+<text font-size="16" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="middle" dominant-baseline="hanging"><tspan x="808" y="116">Payment Provider</tspan></text>
+<ellipse cx="1001" cy="144" rx="60" ry="8" stroke="#1e1e1e" stroke-width="2" fill="#d0ebff"/>
+<rect x="941" y="104" width="120" height="40" stroke="#1e1e1e" stroke-width="2" fill="#d0ebff"/>
+<text font-size="14" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="middle" dominant-baseline="hanging"><tspan x="1001" y="116.75">orders DB</tspan></text>
+<ellipse cx="1001" cy="104" rx="60" ry="8" stroke="#1e1e1e" stroke-width="2" fill="#d0ebff"/>
+<rect x="1101" y="106" width="146" height="36" stroke="#1e1e1e" stroke-width="2" fill="#dee2e6"/>
+<text font-size="14" font-family="Virgil, 'Segoe Print', 'Comic Sans MS', cursive" fill="#1e1e1e" text-anchor="middle" dominant-baseline="hanging"><tspan x="1174" y="116.75">orders.placed</tspan></text>
+<ellipse cx="1247" cy="124" rx="12" ry="18" stroke="#1e1e1e" stroke-width="2" fill="#f1f3f5"/>
+</svg>

@@ -11,7 +11,7 @@ license: MIT
 compatibility: "needs node >= 22 and nothing else; --png export also needs Chrome or Chromium and network access to esm.sh"
 metadata:
   author: jamescarr
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 # Excalidraw architecture diagrams (EIP notation)
 
@@ -29,7 +29,7 @@ A diagram is a small JSON **spec** — nodes, edges, groups — plus a generator
 ## Don't use
 
 - UI mockups, wireframes, slide decks, freeform whiteboarding.
-- Sequence diagrams of calls inside one process.
+- Sequence diagrams (who calls whom, in what order): use the excalidraw-sequence skill.
 - Anything whose deliverable is not an `.excalidraw` file.
 
 ## Workflow

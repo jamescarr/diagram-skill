@@ -1,10 +1,17 @@
 # diagram-skill
 
-Excalidraw architecture diagrams in Hohpe & Woolf Enterprise Integration Patterns notation, generated from a small JSON spec by a dependency-free Node script: a preview SVG, strict layout checks, and a real Excalidraw PNG export. It is packaged as the Agent Skill `excalidraw-architecture`, so a coding agent can draw, check and fix a diagram on its own.
+Excalidraw diagrams generated from a small JSON spec by dependency-free Node scripts: a preview SVG, strict checks, and a real Excalidraw PNG export. They are packaged as two Agent Skills, so a coding agent can draw, check and fix a diagram on its own:
+
+- `excalidraw-architecture` draws software architecture and message flows in Hohpe & Woolf Enterprise Integration Patterns notation.
+- `excalidraw-sequence` draws sequence diagrams (who calls whom, in what order for one scenario) and lints them for one level of abstraction: system, service or component.
 
 ![Order placed: Order Service publishes OrderPlaced through a transactional outbox to the orders.placed pub-sub channel, which fans out to Billing and Shipping, dead-letters to orders.placed.dlq, and is wire-tapped into an Audit store](docs/fan-out.png)
 
 That diagram is built from the 6-node spec [`docs/fan-out.spec.json`](docs/fan-out.spec.json). The larger example, [order flow](skills/excalidraw-architecture/examples/order-flow.svg) (17 nodes: a saga with request-reply, a content-based router, two frames, a legend), is wider than this page, so open it to read it. A real-world set drawn with it: the [ankusa diagrams](https://github.com/jamescarr/ankusa/tree/main/docs/diagrams).
+
+![Checkout sequence diagram: the customer places an order in the web app, which calls the order service; the service authorizes the payment with the payment provider, then on success saves the order and an outbox row, publishes OrderPlaced to the orders.placed queue and returns 201 Created, and on a decline returns 402 Payment Required](docs/checkout-sequence.png)
+
+That one is built from [`checkout.spec.json`](skills/excalidraw-sequence/examples/checkout.spec.json): 6 participants, 5 messages, one `alt`.
 
 ## Install
 
@@ -27,20 +34,21 @@ claude plugin marketplace add jamescarr/diagram-skill
 claude plugin install diagram-skill@jamescarr-skills
 ```
 
-The skill is then `/diagram-skill:excalidraw-architecture`.
+The skills are then `/diagram-skill:excalidraw-architecture` and `/diagram-skill:excalidraw-sequence`.
 
 ### omp
 
 ```sh
 git clone https://github.com/jamescarr/diagram-skill ~/src/diagram-skill
 ln -s ~/src/diagram-skill/skills/excalidraw-architecture ~/.omp/agent/skills/excalidraw-architecture
+ln -s ~/src/diagram-skill/skills/excalidraw-sequence ~/.omp/agent/skills/excalidraw-sequence
 ```
 
-For one project only, `npx skills add jamescarr/diagram-skill` puts it in `.agents/skills/`, which omp loads.
+For one project only, `npx skills add jamescarr/diagram-skill` puts them in `.agents/skills/`, which omp loads.
 
 ### Manual
 
-Clone as above, then symlink or `cp -r` `skills/excalidraw-architecture` into `~/.claude/skills/`, `~/.agents/skills/` (Codex and other `.agents`-based agents), or a project's `.claude/skills/` or `.agents/skills/`.
+Clone as above, then symlink or `cp -r` each directory under `skills/` into `~/.claude/skills/`, `~/.agents/skills/` (Codex and other `.agents`-based agents), or a project's `.claude/skills/` or `.agents/skills/`.
 
 ## Requirements
 
@@ -60,7 +68,20 @@ node skills/excalidraw-architecture/scripts/eip_excalidraw.mjs build <name>.spec
 node skills/excalidraw-architecture/scripts/eip_excalidraw.mjs build <name>.spec.json --check --strict
 ```
 
-The agent workflow (inventory, level, spec, build, look, fix) is in [`SKILL.md`](skills/excalidraw-architecture/SKILL.md); the spec format is in [`references/spec.md`](skills/excalidraw-architecture/references/spec.md). Every shape a spec can ask for is in [Stencils](#stencils) below.
+Sequence diagrams:
+
+```sh
+# the participant kinds, message kinds, fragments and levels the spec accepts
+node skills/excalidraw-sequence/scripts/sequence_excalidraw.mjs kinds
+
+# write <name>.excalidraw and <name>.svg; --png adds an Excalidraw-rendered PNG
+node skills/excalidraw-sequence/scripts/sequence_excalidraw.mjs build <name>.spec.json --png
+
+# validate, lay out and lint the level of abstraction without writing; warnings fail the run
+node skills/excalidraw-sequence/scripts/sequence_excalidraw.mjs build <name>.spec.json --check --strict
+```
+
+The agent workflow (inventory, level, spec, build, look, fix) is in [`SKILL.md`](skills/excalidraw-architecture/SKILL.md); the spec format is in [`references/spec.md`](skills/excalidraw-architecture/references/spec.md). Every shape a spec can ask for is in [Stencils](#stencils) below. The sequence skill's workflow (scenario, level, participants, steps, build, look, fix) is in [`SKILL.md`](skills/excalidraw-sequence/SKILL.md) and its spec format in [`references/spec.md`](skills/excalidraw-sequence/references/spec.md).
 
 ## Stencils
 
@@ -224,9 +245,15 @@ node --test
 claude plugin validate .
 # the Agent Skills reference validator is a Python tool; CI runs it the same way (needs uv)
 uvx --from skills-ref agentskills validate skills/excalidraw-architecture
+uvx --from skills-ref agentskills validate skills/excalidraw-sequence
 
-# rebuild the README diagram after changing its spec or the generator
+# rebuild the README diagrams after changing their specs or the generators
 node skills/excalidraw-architecture/scripts/eip_excalidraw.mjs build docs/fan-out.spec.json --no-svg --strict --png
+node skills/excalidraw-sequence/scripts/sequence_excalidraw.mjs build skills/excalidraw-sequence/examples/checkout.spec.json -o docs/checkout-sequence.excalidraw --no-svg --strict --png
+
+# skills install one directory at a time, so each carries a copy of the scripts they share; edit the
+# copy in excalidraw-architecture, then copy it over (node --test fails when the copies differ)
+cp skills/excalidraw-architecture/scripts/{excalidraw_scene,export_png}.mjs skills/excalidraw-sequence/scripts/
 
 # regenerate docs/stencils/ and the README's stencil tables after changing the generator or the
 # kind, badge and edge tables in references/spec.md and references/notation.md

@@ -19,5 +19,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.3.3
       - run: uvx --from skills-ref==0.1.1 agentskills validate skills/excalidraw-architecture
       - run: node skills/excalidraw-architecture/scripts/eip_excalidraw.mjs build skills/excalidraw-architecture/examples/order-flow.spec.json --check --strict
+      - run: uvx --from skills-ref==0.1.1 agentskills validate skills/excalidraw-sequence
+      - run: node skills/excalidraw-sequence/scripts/sequence_excalidraw.mjs build skills/excalidraw-sequence/examples/checkout.spec.json --check --strict
       - run: node tools/stencils.mjs --check
       - run: node --test

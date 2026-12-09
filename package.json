@@ -1,8 +1,8 @@
 {
   "name": "diagram-skill",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "Excalidraw architecture diagrams in EIP notation, as an installable Agent Skill",
+  "description": "Excalidraw architecture and sequence diagrams from a JSON spec, as installable Agent Skills",
   "license": "MIT",
   "engines": { "node": ">=22" },
   "scripts": { "test": "node --test" }
